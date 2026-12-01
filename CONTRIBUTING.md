@@ -137,3 +137,15 @@ cd distributed-waste-management
 cp .env.example .env            # never commit .env
 pre-commit install              # installs lint/format hooks
 docker compose up --build       # gateway + PostGIS + Redis + MQTT + services
+```
+
+---
+
+## Module Contributions
+
+Who is building what, so the work is visible in one place. When you claim a module, add one row:
+feature, role, owner, claim Discussion, pull request, current status.
+
+| Feature | Role | Owner | Claim | PR | Status |
+|---------|------|-------|-------|----|--------|
+| 44 — PWA, i18n, accessibility | TEST | @Ngwese147 (Ngwese Amande Ebwe Fidel, matricule 20261685) | Discussion #101 | #PR_TBD | Draft: 26 tests against the Feature 44 contract (16 file checks failing until manifest and en/fr packs exist; 10 WCAG 2.2 AA browser checks skipped until the Feature 43 form can be served) |
