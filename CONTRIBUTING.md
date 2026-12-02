@@ -148,4 +148,4 @@ feature, role, owner, claim Discussion, pull request, current status.
 
 | Feature | Role | Owner | Claim | PR | Status |
 |---------|------|-------|-------|----|--------|
-| 44 — PWA, i18n, accessibility | TEST | @Ngwese147 (Ngwese Amande Ebwe Fidel, matricule 20261685) | Discussion #101 | #PR_TBD | Draft: 26 tests against the Feature 44 contract (16 file checks failing until manifest and en/fr packs exist; 10 WCAG 2.2 AA browser checks skipped until the Feature 43 form can be served) |
+| 44 — PWA, i18n, accessibility | TEST | @Ngwese147 (Ngwese Amande Ebwe Fidel, matricule 20261685) | Discussion #101 | #102 | Draft: 26 tests against the Feature 44 contract (16 file checks failing until manifest and en/fr packs exist; 10 WCAG 2.2 AA browser checks skipped until the Feature 43 form can be served) |
