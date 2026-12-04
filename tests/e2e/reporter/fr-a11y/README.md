@@ -35,7 +35,7 @@ Tests are written **before** the feature is finished (TEST role: "failing tests 
 
 | File | Checks | Rule | Status on `test/obj1/fr-a11y` (1 Dec) |
 |---|---|---|---|
-| `manifest.spec.ts` | Required fields, `short_name` ≤ 12, allowed `display`, valid colours/`lang` when present, 192×192 + 512×512 icons with one `maskable`, icon files exist **and really have the declared size** | `WebAppManifest` schema, NFR-REP-051 | **Fails**: no `manifest.webmanifest` yet (removed by the 1 Dec reset) |
+| `manifest.spec.ts` | Required fields, `short_name` ≤ 12, allowed `display`, valid colours/`lang` when present, 192×192 + 512×512 icons with one `maskable`, every icon (file in `public/` or `data:` URI) is a real image of its declared `type`, and PNGs **really have the declared size** | `WebAppManifest` schema, NFR-REP-051 | **Fails**: no `manifest.webmanifest` yet (removed by the 1 Dec reset) |
 | `locales.spec.ts` | `public/locales/en.json` and `fr.json` exist, contain every `TranslationBundle` key, `meta.lang` matches the file, no empty labels, `en` and `fr` have the same keys | `TranslationBundle` schema, FR-REP-091, NFR-REP-046 | **Fails**: packs not added yet |
 | `a11y.spec.ts` | In `en` and `fr`: **axe WCAG 2.2 A/AA scan with zero violations** (includes contrast 4.5:1 / 3:1), every field has a visible linked label. Also: touch targets ≥ 24×24 px, full keyboard use with visible focus, empty submit sets `aria-invalid` + `aria-describedby`, `aria-live` status region, no sideways scrolling at 320 px, language kept after reload and `<html lang>` follows it | Contract "Accessibilité", NFR-REP-040, 043, 045, 050 | **Skipped**: Feature 43 form not merged, app cannot be served |
 

@@ -22,9 +22,25 @@ function iconPath(icon: ManifestIcon): string {
   return join(PUBLIC_DIR, (icon.src ?? "").replace(/^\//, ""));
 }
 
+// An icon can be a file in public/ or a data: URI inside the manifest
+// (the contract's example uses SVG data URIs). Returns the MIME type written
+// in the data URI and its decoded bytes, or null if the URI is malformed.
+function decodeDataUri(src: string): { mime: string; bytes: Buffer } | null {
+  const match = /^data:([^;,]+)((?:;[^;,]+)*),(.*)$/s.exec(src);
+  if (!match) return null;
+  const [, mime, params, payload] = match;
+  try {
+    const bytes = params.includes(";base64")
+      ? Buffer.from(payload, "base64")
+      : Buffer.from(decodeURIComponent(payload), "utf8");
+    return { mime, bytes };
+  } catch {
+    return null;
+  }
+}
+
 // A PNG file stores its width and height in bytes 16-23 (IHDR chunk).
-function pngSize(file: string): string {
-  const bytes = readFileSync(file);
+function pngSize(bytes: Buffer): string {
   const signature = bytes.subarray(0, 8).toString("hex");
   if (signature !== "89504e470d0a1a0a") return "not a PNG file";
   return `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`;
@@ -79,14 +95,29 @@ test.describe("Feature 44 - PWA manifest (contract: docs/api/reporter-pwa.yaml)"
     expect(icons.some((icon) => icon.purpose === "maskable"), "no maskable icon").toBe(true);
   });
 
-  test("every icon file exists in public/ and really has the size it declares", () => {
+  test("every icon (file in public/ or data: URI) is a real image of the type and size it declares", () => {
     const icons = readManifest().icons ?? [];
     expect(icons.length, "no icons declared").toBeGreaterThan(0);
     for (const icon of icons) {
-      const file = iconPath(icon);
-      expect(existsSync(file), `icon file not found: ${icon.src}`).toBe(true);
+      const src = icon.src ?? "";
+      const label = src.length > 60 ? `${src.slice(0, 60)}...` : src;
+      let bytes: Buffer;
+      if (src.startsWith("data:")) {
+        const data = decodeDataUri(src);
+        expect(data, `malformed data URI: ${label}`).not.toBeNull();
+        expect(data!.mime, `data URI type does not match "type" for ${label}`).toBe(icon.type);
+        bytes = data!.bytes;
+      } else {
+        const file = iconPath(icon);
+        expect(existsSync(file), `icon file not found: ${label}`).toBe(true);
+        bytes = readFileSync(file);
+      }
       if (icon.type === "image/png") {
-        expect(pngSize(file), `${icon.src} does not match sizes "${icon.sizes}"`).toBe(icon.sizes);
+        expect(pngSize(bytes), `${label} does not match sizes "${icon.sizes}"`).toBe(icon.sizes);
+      }
+      if (icon.type === "image/svg+xml") {
+        // An SVG scales to any size, so only check that it really is an SVG.
+        expect(bytes.toString("utf8"), `${label} is not an SVG image`).toMatch(/<svg[\s>]/);
       }
     }
   });
