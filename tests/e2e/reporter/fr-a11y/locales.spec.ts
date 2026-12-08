@@ -10,7 +10,11 @@ import { join, resolve } from "node:path";
 // amount_bucket are also what lets colour never be the only signal (README,
 // "Redundant encoding for accessibility").
 
-const LOCALES_DIR = resolve(__dirname, "../../../../frontend/reporter/public/locales");
+// REPORTER_PUBLIC_DIR lets the tests read a fixture instead (see README, "Test data").
+const PUBLIC_DIR = process.env.REPORTER_PUBLIC_DIR
+  ? resolve(process.env.REPORTER_PUBLIC_DIR)
+  : resolve(__dirname, "../../../../frontend/reporter/public");
+const LOCALES_DIR = resolve(PUBLIC_DIR, "locales");
 const LANGUAGES = ["en", "fr"] as const;
 
 type Bundle = Record<string, Record<string, unknown>>;

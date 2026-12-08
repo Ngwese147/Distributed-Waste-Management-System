@@ -14,7 +14,11 @@ import { resolve } from "node:path";
 
 const BASE_URL = process.env.REPORTER_URL;
 const FORM_PATH = process.env.REPORTER_FORM_PATH ?? "/report"; // confirmed by Feature 44 IMP in #102
-const LOCALES_DIR = resolve(__dirname, "../../../../frontend/reporter/public/locales");
+// REPORTER_PUBLIC_DIR lets the tests read a fixture instead (see README, "Test data").
+const PUBLIC_DIR = process.env.REPORTER_PUBLIC_DIR
+  ? resolve(process.env.REPORTER_PUBLIC_DIR)
+  : resolve(__dirname, "../../../../frontend/reporter/public");
+const LOCALES_DIR = resolve(PUBLIC_DIR, "locales");
 const REPORTS_API = "/v1/api/locations/reports";
 
 test.skip(!BASE_URL, "REPORTER_URL is not set: the Reporter app cannot be served yet (Feature 43 form not merged).");

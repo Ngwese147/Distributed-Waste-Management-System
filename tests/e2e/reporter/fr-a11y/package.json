@@ -6,6 +6,7 @@
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "test": "playwright test",
+    "serve:fixture": "node fixtures/serve.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

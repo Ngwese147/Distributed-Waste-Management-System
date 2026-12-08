@@ -7,7 +7,10 @@ import { join, resolve } from "node:path";
 // app can be installed and opens full-screen (NFR-REP-051 in
 // docs/requirements/citizen-field-agent-app.md).
 
-const PUBLIC_DIR = resolve(__dirname, "../../../../frontend/reporter/public");
+// REPORTER_PUBLIC_DIR lets the tests read a fixture instead (see README, "Test data").
+const PUBLIC_DIR = process.env.REPORTER_PUBLIC_DIR
+  ? resolve(process.env.REPORTER_PUBLIC_DIR)
+  : resolve(__dirname, "../../../../frontend/reporter/public");
 const MANIFEST_PATH = join(PUBLIC_DIR, "manifest.webmanifest");
 const HEX_COLOUR = /^#[0-9A-Fa-f]{6}$/;
 
