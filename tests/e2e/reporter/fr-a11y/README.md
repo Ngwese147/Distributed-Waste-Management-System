@@ -29,6 +29,39 @@ REPORTER_URL=http://localhost:5173 pnpm test
 
 No Docker is needed.
 
+## For the IMP: what your code must do to pass
+
+A checklist of what these tests check, so Feature 44 IMP (and Feature 43 IMP for the form) can build against it. When you finish, tell me in #102 and I run the tests against your branch: each failing test names the item below that is missing.
+
+### Files in `frontend/reporter/public/`
+
+- [ ] `manifest.webmanifest`: valid JSON with `name`, `short_name` (12 characters max), `start_url`, `display` (`standalone`, `fullscreen`, `minimal-ui` or `browser`) and `icons`
+- [ ] Optional `theme_color` / `background_color` as `#RRGGBB`, optional `lang` as `en` or `fr`
+- [ ] Icons: at least one `192x192` and one `512x512`, at least one with `"purpose": "maskable"`; each has `src`, `sizes`, `type`
+- [ ] Each icon is real: a file that exists in `public/`, or a `data:` URI whose type equals `type`; a PNG really has the size in `sizes`; an SVG really contains `<svg`
+- [ ] `locales/en.json` and `locales/fr.json`: every section and key of `TranslationBundle` in the contract (`meta`, `form`, `amount_bucket`, `waste_type`, `location_source`, `errors`, `sync`)
+- [ ] `meta.lang` is the file's language, `meta.version` is a whole number of 1 or more
+- [ ] No empty label, and `en.json` and `fr.json` have exactly the same keys
+- [ ] `offline.html` exists and shows some text
+- [ ] `sw.js` installs: every file it pre-caches must exist
+
+### The running form (opened at `/report`)
+
+- [ ] A language selector whose label contains "Language" or "Langue", with options `en` and `fr`; choosing one sets `<html lang>` and is kept after a reload
+- [ ] The submit button's text is `form.submit` from the locale file
+- [ ] axe finds no WCAG 2.2 A/AA violation, in English and in French (this includes contrast 4.5:1 for text, 3:1 for large text)
+- [ ] Every visible field has a visible label linked to it (`<label for>` or `aria-labelledby`)
+- [ ] Every button, link and field is at least 24 × 24 px
+- [ ] Tab reaches every control and the submit button, with a visible focus (outline or shadow) on each
+- [ ] Submitting the empty form sets `aria-invalid="true"` on the wrong fields, each with `aria-describedby` pointing to its error text
+- [ ] A live region exists (`aria-live`, `role="status"` or `role="alert"`) for status messages
+- [ ] No sideways scrolling on a 320 px wide screen
+- [ ] The service worker controls `/report` after the first visit; with no network the form still opens with its labels
+- [ ] Offline, a page that is not cached shows `offline.html`
+- [ ] Nothing from `/v1/api/locations/reports` is stored in the cache
+
+If a name above does not suit your design (form path, selector label, button text), tell me in #102 and I change the test; don't work around it.
+
 ## What is tested
 
 Tests are written **before** the feature is finished (TEST role: "failing tests against the spec before the IMP delivers"), so they fail at first. They must pass once Feature 43 and Feature 44 IMP deliver.
@@ -53,5 +86,3 @@ To make sure the tests can pass and that they catch real bugs, they were run (ou
 
 1. Screen-reader flow: a report can be completed using only accessible names (NFR-REP-045).
 2. Sync states (`offline`, `queued`, `syncing`, `synced`, `failed`) are actually announced in the live region.
-
-Names to agree with Feature 43/44 IMP: form path (`/report`), the language selector's label ("Language"/"Langue"), and the submit button text (taken from `form.submit` in the locale files).
