@@ -29,6 +29,8 @@ REPORTER_URL=http://localhost:5173 pnpm test
 
 No Docker is needed.
 
+Every run also saves a report (both folders are ignored by git): `playwright-report/index.html` to open in a browser (`pnpm exec playwright show-report`) and `test-results/junit.xml` for CI.
+
 ## For the IMP: what your code must do to pass
 
 A checklist of what these tests check, so Feature 44 IMP (and Feature 43 IMP for the form) can build against it. When you finish, tell me in #102 and I run the tests against your branch: each failing test names the item below that is missing.
