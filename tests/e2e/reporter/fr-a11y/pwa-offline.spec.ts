@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 // Feature 44 TEST (Objective 1): the Reporter must keep working offline.
 // Rules come from docs/api/reporter-pwa.yaml (#126): /sw.js pre-caches the
 // app shell and the translation packs, /offline.html is shown when a page is
-// not in the cache, and responses linked to /v1/api/locations/reports are
-// never cached. Agreed with Feature 43 TEST in #137: the "cold start with no
+// not in the cache, and no /v1/api/ response (reports included) is ever
+// cached. Agreed with Feature 43 TEST in #137: the "cold start with no
 // network" check lives here.
 //
 // Like a11y.spec.ts, these tests need the running app and are skipped until
@@ -90,11 +90,11 @@ test.describe("Feature 44 - offline PWA (service worker)", () => {
       for (const name of await caches.keys()) {
         const cache = await caches.open(name);
         for (const request of await cache.keys()) {
-          if (new URL(request.url).pathname.includes("/reports")) found.push(`${name}: ${request.url}`);
+          if (new URL(request.url).pathname.startsWith("/v1/api/")) found.push(`${name}: ${request.url}`);
         }
       }
       return found;
     }, REPORTS_API);
-    expect(cachedReports, "report API responses were cached").toEqual([]);
+    expect(cachedReports, "API responses were cached (tenant data could stay on a shared phone)").toEqual([]);
   });
 });

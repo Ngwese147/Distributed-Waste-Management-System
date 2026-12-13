@@ -60,7 +60,7 @@ A checklist of what these tests check, so Feature 44 IMP (and Feature 43 IMP for
 - [ ] No sideways scrolling on a 320 px wide screen
 - [ ] The service worker controls `/report` after the first visit; with no network the form still opens with its labels
 - [ ] Offline, a page that is not cached shows `offline.html`
-- [ ] Nothing from `/v1/api/locations/reports` is stored in the cache
+- [ ] No `/v1/api/` response (reports included) is stored in the cache
 
 If a name above does not suit your design (form path, selector label, button text), tell me in #102 and I change the test; don't work around it.
 
@@ -73,7 +73,7 @@ Tests are written **before** the feature is finished (TEST role: "failing tests 
 | `manifest.spec.ts` | Required fields, `short_name` ≤ 12, allowed `display`, valid colours/`lang` when present, 192×192 + 512×512 icons with one `maskable`, every icon (file in `public/` or `data:` URI) is a real image of its declared `type`, and PNGs **really have the declared size** | `WebAppManifest` schema, NFR-REP-051 | **Fails**: no `manifest.webmanifest` yet (removed by the 1 Dec reset) |
 | `locales.spec.ts` | `public/locales/en.json` and `fr.json` exist, contain every `TranslationBundle` key, `meta.lang` matches the file, no empty labels, `en` and `fr` have the same keys | `TranslationBundle` schema, FR-REP-091, NFR-REP-046 | **Fails**: packs not added yet |
 | `a11y.spec.ts` | In `en` and `fr`: **axe WCAG 2.2 A/AA scan with zero violations** (includes contrast 4.5:1 / 3:1), every field has a visible linked label. Also: touch targets ≥ 24×24 px, full keyboard use with visible focus, empty submit sets `aria-invalid` + `aria-describedby`, `aria-live` status region, no sideways scrolling at 320 px, language kept after reload and `<html lang>` follows it | Contract "Accessibilité", NFR-REP-040, 043, 045, 050 | **Skipped**: Feature 43 form not merged, app cannot be served |
-| `pwa-offline.spec.ts` | The service worker installs and controls the form page; **cold start with no network** opens the form with its translated labels (agreed with Feature 43 TEST in #137); an uncached page shows `/offline.html` offline; `/v1/api/locations/reports` is never cached | Contract `/sw.js` and `/offline.html` (#126) | **Skipped**: needs the served app |
+| `pwa-offline.spec.ts` | The service worker installs and controls the form page; **cold start with no network** opens the form with its translated labels (agreed with Feature 43 TEST in #137); an uncached page shows `/offline.html` offline; no `/v1/api/` response is ever cached | Contract `/sw.js` and `/offline.html` (#126) | **Skipped**: needs the served app |
 
 ### Test data: checking the tests themselves (`fixtures/`)
 
