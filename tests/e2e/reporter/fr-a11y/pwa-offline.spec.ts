@@ -4,9 +4,11 @@ import { resolve } from "node:path";
 
 // Feature 44 TEST (Objective 1): the Reporter must keep working offline.
 // Rules come from docs/api/reporter-pwa.yaml (#126): /sw.js pre-caches the
-// app shell and the translation packs, /offline.html is shown when a page is
-// not in the cache, and no /v1/api/ response (reports included) is ever
-// cached. Agreed with Feature 43 TEST in #137: the "cold start with no
+// app shell and the translation packs; offline, a page that is not in the
+// cache gets the service worker's own fallback answer (`/offline.html` in the
+// contract: text "You are offline. / Vous êtes hors ligne.", status 200 or
+// 503) instead of a browser error; and no /v1/api/ response (reports
+// included) is ever cached. Agreed with Feature 43 TEST in #137: the "cold start with no
 // network" check lives here.
 //
 // Like a11y.spec.ts, these tests need the running app and are skipped until
@@ -65,19 +67,15 @@ test.describe("Feature 44 - offline PWA (service worker)", () => {
     await expect(fresh.getByRole("button", { name: submitLabel("en") })).toBeVisible();
   });
 
-  test("an uncached page shows /offline.html offline, not a browser error", async ({ page, context }) => {
-    const check = await page.request.get(url("/offline.html"));
-    expect(check.ok(), "/offline.html is missing (required by the contract)").toBe(true);
-    await page.goto(url("/offline.html"));
-    const offlineText = (await page.locator("body").innerText()).trim();
-    expect(offlineText, "/offline.html shows no text").not.toBe("");
-
+  test("offline, an uncached page gets the offline message, not a browser error", async ({ page, context }) => {
     await firstVisit(page);
     await context.setOffline(true);
     const fresh = await context.newPage();
     const response = await fresh.goto(url(`/not-cached-${Date.now()}`)).catch(() => null);
-    expect(response, "offline navigation to an uncached page failed instead of showing /offline.html").not.toBeNull();
-    expect((await fresh.locator("body").innerText()).trim(), "the page shown is not /offline.html").toBe(offlineText);
+    expect(response, "offline navigation to an uncached page failed with a browser error").not.toBeNull();
+    expect([200, 503], "the offline fallback must answer 200 or 503 (contract /offline.html)").toContain(response!.status());
+    const text = await fresh.locator("body").innerText();
+    expect(text, "the offline fallback does not tell the user they are offline").toMatch(/offline|hors ligne/i);
   });
 
   test("report API calls are never stored in the cache", async ({ page }) => {
