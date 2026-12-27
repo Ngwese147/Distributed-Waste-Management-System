@@ -29,6 +29,11 @@ function submitLabel(lng: string): string {
   return bundle.form.submit as string;
 }
 
+function syncLabels(lng: string): string[] {
+  const bundle = JSON.parse(readFileSync(resolve(LOCALES_DIR, `${lng}.json`), "utf8"));
+  return Object.values(bundle.sync as Record<string, string>);
+}
+
 // Opens the form and selects the language with the en/fr selector.
 async function openForm(page: Page, lng: string): Promise<void> {
   await page.goto(new URL(FORM_PATH, BASE_URL).toString());
@@ -144,5 +149,39 @@ test.describe("Feature 44 - accessibility of the report form (behaviour)", () =>
     await openForm(page, "fr");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  });
+
+  test("a report can be completed using controls with accessible names (NFR-REP-045)", async ({ page }) => {
+    await openForm(page, "en");
+
+    await page.getByLabel(/amount of waste|quantit[eé] de d[eé]chets/i).selectOption("low");
+    await page.getByLabel(/type of waste|type de d[eé]chets/i).selectOption("household");
+
+    const location = page.getByLabel(/location|emplacement/i);
+    if (await location.count()) await location.first().fill("Test location");
+
+    await page.getByRole("button", { name: submitLabel("en") }).click();
+
+    const live = page.locator('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]');
+    await expect(live.first()).not.toBeEmpty();
+  });
+
+  test("offline submission announces a sync state in the live region", async ({ page, context }) => {
+    await openForm(page, "en");
+
+    await page.getByLabel(/amount of waste|quantit[eé] de d[eé]chets/i).selectOption("low");
+    await page.getByLabel(/type of waste|type de d[eé]chets/i).selectOption("household");
+
+    const location = page.getByLabel(/location|emplacement/i);
+    if (await location.count()) await location.first().fill("Test location");
+
+    await context.setOffline(true);
+    await page.getByRole("button", { name: submitLabel("en") }).click();
+
+    const live = page.locator('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]');
+    await expect(live.first()).not.toBeEmpty();
+
+    const announced = (await live.first().innerText()).trim();
+    expect(syncLabels("en"), `unexpected sync announcement: "${announced}"`).toContain(announced);
   });
 });

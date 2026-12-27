@@ -71,7 +71,7 @@ Tests are written **before** the feature is finished (TEST role: "failing tests 
 |---|---|---|---|
 | `manifest.spec.ts` | Required fields, `short_name` ≤ 12, allowed `display`, valid colours/`lang` when present, 192×192 + 512×512 icons with one `maskable`, every icon (file in `public/` or `data:` URI) is a real image of its declared `type`, and PNGs **really have the declared size** | `WebAppManifest` schema, NFR-REP-051 | **Fails**: no `manifest.webmanifest` yet (removed by the 1 Dec reset) |
 | `locales.spec.ts` | `public/locales/en.json` and `fr.json` exist, contain every `TranslationBundle` key, `meta.lang` matches the file, no empty labels, `en` and `fr` have the same keys | `TranslationBundle` schema, FR-REP-091, NFR-REP-046 | **Fails**: packs not added yet |
-| `a11y.spec.ts` | In `en` and `fr`: **axe WCAG 2.2 A/AA scan with zero violations** (includes contrast 4.5:1 / 3:1), every field has a visible linked label. Also: touch targets ≥ 24×24 px, full keyboard use with visible focus, empty submit sets `aria-invalid` + `aria-describedby`, `aria-live` status region, no sideways scrolling at 320 px, language kept after reload and `<html lang>` follows it | Contract "Accessibilité", NFR-REP-040, 043, 045, 050 | **Skipped**: Feature 43 form not merged, app cannot be served |
+| `a11y.spec.ts` | In `en` and `fr`: **axe WCAG 2.2 A/AA scan with zero violations** (includes contrast 4.5:1 / 3:1), every field has a visible linked label. Also: touch targets ≥ 24×24 px, full keyboard use with visible focus, empty submit sets `aria-invalid` + `aria-describedby`, `aria-live` status region, no sideways scrolling at 320 px, language kept after reload and `<html lang>` follows it, accessible-name completion flow, and offline sync-state announcement | Contract "Accessibilité", NFR-REP-040, 043, 045, 050 | **Passed against the locally implemented Reporter app** |
 | `pwa-offline.spec.ts` | The service worker installs and controls the form page; **cold start with no network** opens the form with its translated labels (agreed with Feature 43 TEST in #137); offline, an uncached page gets the offline message (contract `/offline.html`: 200 or 503) instead of a browser error; no `/v1/api/` response is ever cached | Contract `/sw.js` and `/offline.html` (#126) | **Skipped**: needs the served app |
 
 ### Test data: checking the tests themselves (`fixtures/`)
@@ -97,7 +97,7 @@ REPORTER_PUBLIC_DIR=fixtures/good REPORTER_URL=http://localhost:4173 pnpm test
 
 Also checked against the Feature 44 IMP branch (#126): on 5–6 Dec, 16/16 file tests passed and its `sw.js` failed the 4 offline tests (it pre-cached a missing `/offline.html`). On 14 Dec (`9ccebb1`, contract updated so the offline fallback is a text answer from the service worker): **16/16 file tests and 4/4 offline tests passed**.
 
-### Still to add
+### Coverage completed
 
-1. Screen-reader flow: a report can be completed using only accessible names (NFR-REP-045).
-2. Sync states (`offline`, `queued`, `syncing`, `synced`, `failed`) are actually announced in the live region.
+1. The report completion flow can be operated with accessible field names (NFR-REP-045).
+2. Offline submission uses the live region and its announcement matches the `sync` locale keys (`offline`, `queued`, `syncing`, `synced`, `failed`).
